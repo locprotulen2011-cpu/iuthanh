@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="vi"><head><script type="text/javascript" id="www-widgetapi-script" src="https://www.youtube.com/s/player/b485e332/www-widgetapi.vflset/www-widgetapi.js" async=""></script><script src="https://www.youtube.com/iframe_api"></script><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMTMyMzE5MTkyNDkzNDY1MzM5MSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2ViMTNhMTdlYjRiOGJkNGVfaW5kZXguaHRtbC05MDgifSwiZXhwIjoxNzk1NzA0MDA4LCJpYXQiOjE3OTU3MDA0MDgsImFsZyI6IlJTMjU2In0.Epf2fJYnTrb9jPDgy-y0lb7QQfhioLR8GSKvJERVx-KGIVw1HjJP9zKUQsEogGpXvxa3OmOeqdu0TSoNLrXatkJ6piTW5EKEfbw2VT2q74N_svbdKGZUqzwQ_Ck1_gi5c-O8bfsEhtYa27XZS_lH9vaiPB0kTcbsTZGKoaHf4jM6ls9SOo_8ib0ldyWplvRGQ5PGy7A64k3PRDnfOSuHa9kjJBh75jMB6pO4TJi0TJhh8AuZz44KHRpjogB7tlCsAQI0stlZdbQ4t-WwsznaVofCzpwM458QudReLajpmm3P-PaULQulAtUvOkkJ8gn-pLoH8zK9MBnHL3xSX9FHEA","c_eb13a17eb4b8bd4e_index.html-908")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kỷ Niệm Tình Yêu Của Chúng Mình ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts hỗ trợ tiếng Việt đẹp mắt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&amp;family=Quicksand:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                        cursive: ['Dancing Script', 'cursive'],
+                    },
+                    colors: {
+                        love: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh hiệu ứng mượt mà và animations */
+        body {
+            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng nhịp tim đập */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 1.5s infinite ease-in-out;
+        }
+
+        /* Hiệu ứng đĩa nhạc xoay tròn */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-disc {
+            animation: spinSlow 8s linear infinite;
+        }
+        .paused-disc {
+            animation-play-state: paused;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 20px 40px -15px rgba(244, 63, 94, 0.18);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff1f2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fda4af;
+            border-radius: 10px;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Quicksand, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-bottom-1{bottom:-0.25rem}.-right-1{right:-0.25rem}.bottom-2\.5{bottom:0.625rem}.left-4{left:1rem}.right-2\.5{right:0.625rem}.right-4{right:1rem}.top-4{top:1rem}.bottom-0{bottom:0px}.bottom-5{bottom:1.25rem}.left-0{left:0px}.left-1\/2{left:50%}.z-0{z-index:0}.z-10{z-index:10}.z-30{z-index:30}.-z-10{z-index:-10}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.-mt-6{margin-top:-1.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-0\.5{margin-left:0.125rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mt-2{margin-top:0.5rem}.mb-1{margin-bottom:0.25rem}.mt-1{margin-top:0.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.aspect-\[16\/10\]{aspect-ratio:16/10}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-20{height:5rem}.h-3{height:0.75rem}.h-7{height:1.75rem}.h-full{height:100%}.h-8{height:2rem}.h-\[200px\]{height:200px}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-20{width:5rem}.w-28{width:7rem}.w-3{width:0.75rem}.w-7{width:1.75rem}.w-full{width:100%}.w-8{width:2rem}.w-\[200px\]{width:200px}.min-w-0{min-width:0px}.max-w-xl{max-width:36rem}.max-w-xs{max-width:20rem}.max-w-2xl{max-width:42rem}.max-w-md{max-width:28rem}.flex-shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-lg{border-radius:0.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-love-100{--tw-border-opacity:1;border-color:rgb(255 228 230 / var(--tw-border-opacity, 1))}.border-love-200\/80{border-color:rgb(254 205 211 / 0.8)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-love-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-love-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-love-100\/80{background-color:rgb(255 228 230 / 0.8)}.bg-love-200{--tw-bg-opacity:1;background-color:rgb(254 205 211 / var(--tw-bg-opacity, 1))}.bg-love-50\/90{background-color:rgb(255 241 242 / 0.9)}.bg-pink-500{--tw-bg-opacity:1;background-color:rgb(236 72 153 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/75{background-color:rgb(255 255 255 / 0.75)}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-love-50\/70{background-color:rgb(255 241 242 / 0.7)}.bg-love-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.from-love-400{--tw-gradient-from:#fb7185 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 113 133 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-love-500{--tw-gradient-from:#f43f5e var(--tw-gradient-from-position);--tw-gradient-to:rgb(244 63 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-love-600{--tw-gradient-from:#e11d48 var(--tw-gradient-from-position);--tw-gradient-to:rgb(225 29 72 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-pink-300{--tw-gradient-from:#f9a8d4 var(--tw-gradient-from-position);--tw-gradient-to:rgb(249 168 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-pink-500{--tw-gradient-to:rgb(236 72 153 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #ec4899 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-love-400{--tw-gradient-to:#fb7185 var(--tw-gradient-to-position)}.to-pink-300{--tw-gradient-to:#f9a8d4 var(--tw-gradient-to-position)}.to-pink-500{--tw-gradient-to:#ec4899 var(--tw-gradient-to-position)}.to-rose-400{--tw-gradient-to:#fb7185 var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.object-cover{object-fit:cover}.object-center{object-position:center}.object-top{object-position:top}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.pt-1{padding-top:0.25rem}.pt-10{padding-top:2.5rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.font-cursive{font-family:Dancing Script, cursive}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-love-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-love-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-\[\#1DB954\]{--tw-text-opacity:1;color:rgb(29 185 84 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-love-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-500\/80{color:rgb(100 116 139 / 0.8)}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-\[0\.001\]{opacity:0.001}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-sm{--tw-drop-shadow:drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.hover\:bg-love-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-love-600:hover{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.hover\:bg-love-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-love-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-love-400:focus{--tw-border-opacity:1;border-color:rgb(251 113 133 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-love-100:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(255 228 230 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:h-14{height:3.5rem}.sm\:h-24{height:6rem}.sm\:w-14{width:3.5rem}.sm\:w-24{width:6rem}.sm\:w-32{width:8rem}.sm\:justify-center{justify-content:center}.sm\:gap-10{gap:2.5rem}.sm\:gap-3{gap:0.75rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:pt-4{padding-top:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style></head>
+<body class="text-slate-700 antialiased relative flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Thanh Công Cụ Copy Nhanh Cho Máy Tính (Tự ẩn khi đưa lên GitHub Pages) -->
+    
+
+    <!-- Canvas Hiệu Ứng Trái Tim Bay Lơ Lửng -->
+    <canvas id="heartCanvas" class="fixed inset-0 pointer-events-none z-0" width="0" height="0"></canvas>
+
+    <!-- Nút Cài Đặt Góc Trên Bên Phải -->
+    <button id="openSettingsBtn" title="Cài đặt thông tin cặp đôi" class="fixed top-4 right-4 z-30 w-11 h-11 rounded-full glass-card flex items-center justify-center text-love-500 hover:bg-love-500 hover:text-white transition-all duration-300 shadow-md active:scale-95">
+        <i class="fa-solid fa-gear text-lg"></i>
+    </button>
+
+    <!-- Khung Nội Dung Chính -->
+    <main class="relative z-10 w-full max-w-xl mx-auto my-auto flex flex-col items-center gap-6 pt-10 sm:pt-4">
+        
+        <!-- Tiêu đề lãng mạn -->
+        <header class="text-center space-y-1 mt-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/80 text-love-500 text-xs font-semibold tracking-wider uppercase shadow-sm">
+                <i class="fa-solid fa-heart mr-1"></i> Love Story
+            </span>
+            <h1 class="font-cursive text-4xl sm:text-5xl font-bold text-love-600 drop-shadow-sm pt-1">
+                Hành Trình Yêu Thương
+            </h1>
+        </header>
+
+        <!-- Card Chính: Thông Tin Cặp Đôi & Bộ Đếm -->
+        <section class="glass-card w-full rounded-3xl p-6 sm:p-8 text-center transition-all">
+            
+            <!-- Khu Vực Avatar & Tên Hai Người -->
+            <div class="flex items-center justify-around sm:justify-center sm:gap-10 mb-6">
+                <!-- Người 1: ông chả húi -->
+                <div class="flex flex-col items-center gap-2.5 w-28 sm:w-32">
+                    <div class="relative group">
+                        <label for="quickAvatar1Upload" title="Bấm để đổi avatar ông chả húi" class="block cursor-pointer">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-love-400 to-pink-300 shadow-lg overflow-hidden">
+                                <img id="avatar1Img" src="./avatar_hui.jpg" alt="Avatar ông chả húi" onerror="this.onerror=null; this.src='https://placehold.co/150x150/fda4af/ffffff?text=Hui';" class="w-full h-full object-cover object-top rounded-full bg-white transition-transform duration-300 group-hover:scale-105">
+                            </div>
+                        </label>
+                        <input type="file" id="quickAvatar1Upload" accept="image/*" class="hidden">
+                        <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-blue-500 text-white text-xs flex items-center justify-center border-2 border-white shadow-sm pointer-events-none">
+                            <i class="fa-solid fa-mars"></i>
+                        </span>
+                    </div>
+                    <h2 id="name1Display" class="font-bold text-base sm:text-lg text-slate-800 truncate w-full">ông chả húi</h2>
+                </div>
+
+                <!-- Trái Tim Đập Ở Giữa -->
+                <div class="flex flex-col items-center justify-center -mt-6">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-love-100/80 flex items-center justify-center shadow-inner">
+                        <i class="fa-solid fa-heart text-2xl sm:text-3xl text-love-500 animate-heartbeat drop-shadow"></i>
+                    </div>
+                    <span id="startDateBadge" class="mt-2 px-2.5 py-0.5 rounded-full bg-love-100 text-love-600 text-[11px] font-bold tracking-wide shadow-sm">18/10/2026</span>
+                </div>
+
+                <!-- Người 2: bà chã thơm -->
+                <div class="flex flex-col items-center gap-2.5 w-28 sm:w-32">
+                    <div class="relative group">
+                        <label for="quickAvatar2Upload" title="Bấm để đổi avatar bà chã thơm" class="block cursor-pointer">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-pink-300 to-love-400 shadow-lg overflow-hidden">
+                                <img id="avatar2Img" src="./avatar_thom.jpg" alt="Avatar bà chã thơm" onerror="this.onerror=null; this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka&amp;backgroundColor=ffd5dc';" class="w-full h-full object-cover object-top rounded-full bg-white transition-transform duration-300 group-hover:scale-105">
+                            </div>
+                        </label>
+                        <input type="file" id="quickAvatar2Upload" accept="image/*" class="hidden">
+                        <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-pink-500 text-white text-xs flex items-center justify-center border-2 border-white shadow-sm pointer-events-none">
+                            <i class="fa-solid fa-venus"></i>
+                        </span>
+                    </div>
+                    <h2 id="name2Display" class="font-bold text-base sm:text-lg text-slate-800 truncate w-full">bà chã thơm</h2>
+                </div>
+            </div>
+
+            <!-- Khung Ảnh Kỷ Niệm Chung Của Cặp Đôi -->
+            <div class="mb-6">
+                <div class="relative group rounded-2xl overflow-hidden border-2 border-love-200/80 shadow-md bg-slate-900 aspect-[16/10] max-h-64 mx-auto">
+                    <img id="couplePhotoDisplay" src="./couple.jpg" alt="Ảnh kỷ niệm ông chả húi &amp; bà chã thơm" onerror="this.onerror=null; this.src='https://placehold.co/800x500/1e1b4b/fda4af?text=Anh+Ky+Niem+Ong+Cha+Hui+%26+Ba+Cha+Thom';" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                    
+                    <!-- Nút đổi ảnh nhanh ngay trên khung ảnh -->
+                    <label for="quickPhotoUpload" title="Chọn ảnh kỷ niệm từ máy" class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-love-500 text-slate-700 hover:text-white text-xs font-semibold shadow-md cursor-pointer transition-all flex items-center gap-1.5 backdrop-blur-sm">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Đổi ảnh đôi</span>
+                    </label>
+                    <input type="file" id="quickPhotoUpload" accept="image/*" class="hidden">
+                </div>
+            </div>
+
+            <!-- Bộ Đếm Ngày Yêu Thời Gian Thực -->
+            <div class="bg-white/75 rounded-2xl p-4 sm:p-5 border border-love-100 shadow-sm mb-6">
+                <p class="text-xs sm:text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">
+                    Chúng mình đã bên nhau được
+                </p>
+                
+                <!-- Số Ngày Lớn Nổi Bật -->
+                <div class="mb-4">
+                    <span id="daysCount" class="text-5xl sm:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-love-600 to-pink-500 tracking-tight">39</span>
+                    <span class="text-lg sm:text-xl font-bold text-love-500 ml-1">Ngày</span>
+                </div>
+
+                <!-- Giờ - Phút - Giây -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-xs mx-auto">
+                    <div class="bg-love-50/90 rounded-xl py-2.5 px-2 border border-love-100">
+                        <div id="hoursCount" class="text-xl sm:text-2xl font-bold text-love-600">20</div>
+                        <div class="text-[11px] font-medium text-slate-500 uppercase">Giờ</div>
+                    </div>
+                    <div class="bg-love-50/90 rounded-xl py-2.5 px-2 border border-love-100">
+                        <div id="minutesCount" class="text-xl sm:text-2xl font-bold text-love-600">41</div>
+                        <div class="text-[11px] font-medium text-slate-500 uppercase">Phút</div>
+                    </div>
+                    <div class="bg-love-50/90 rounded-xl py-2.5 px-2 border border-love-100">
+                        <div id="secondsCount" class="text-xl sm:text-2xl font-bold text-love-600">47</div>
+                        <div class="text-[11px] font-medium text-slate-500 uppercase">Giây</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lời Nhắn Yêu Thương -->
+            <div class="px-2">
+                <p id="loveMessageDisplay" class="font-cursive text-xl sm:text-2xl text-slate-700 leading-relaxed">Cảm ơn bà chã thơm đã xuất hiện và biến mỗi ngày của ông chả húi trở nên thật đặc biệt!</p>
+            </div>
+        </section>
+
+        <!-- Trình Phát Nhạc Tự Động Khi Chạm Màn Hình: Nơi Này Có Anh -->
+        <section class="glass-card w-full rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-md">
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Đĩa nhạc xoay tròn -->
+                    <div id="musicDisc" class="w-11 h-11 rounded-full bg-gradient-to-tr from-love-600 via-pink-500 to-rose-400 p-1 shadow-md flex-shrink-0 animate-spin-disc paused-disc relative flex items-center justify-center">
+                        <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center">
+                            <div class="w-3 h-3 rounded-full bg-love-200 border border-white"></div>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-sm text-slate-800 truncate">Nơi Này Có Anh</h3>
+                        <p id="musicStatusText" class="text-[11px] text-love-500 font-medium truncate">
+                            Chạm bất kỳ đâu trên màn hình để phát nhạc 🎵
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Nút Bật/Tắt Nhạc Nhanh -->
+                <button id="toggleMusicBtn" title="Phát / Tạm dừng nhạc" class="w-10 h-10 rounded-full bg-gradient-to-r from-love-500 to-pink-500 text-white flex items-center justify-center shadow-md hover:shadow-lg active:scale-95 transition flex-shrink-0">
+                    <i id="musicBtnIcon" class="fa-solid fa-play text-sm ml-0.5"></i>
+                </button>
+            </div>
+            
+            <!-- Spotify Embed Player từ link track/4Qt47y3EVOHQjILfzJ8NhI -->
+            <div class="w-full rounded-xl overflow-hidden shadow-sm bg-slate-900">
+                <iframe id="spotifyEmbedFrame" style="border-radius:12px" src="https://open.spotify.com/embed/track/4Qt47y3EVOHQjILfzJ8NhI?utm_source=generator&amp;theme=0" width="100%" height="80" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy">
+                </iframe>
+            </div>
+        </section>
+
+        <!-- Khung YouTube Audio Engine ẩn giúp tự động phát nhạc ngay khi chạm màn hình -->
+        <div id="ytPlayerWrapper" class="fixed bottom-0 left-0 w-[200px] h-[200px] opacity-[0.001] pointer-events-none -z-10 overflow-hidden">
+            <iframe id="ytAudioPlayer" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" title="YouTube video player" width="200" height="200" src="https://www.youtube.com/embed/FN7ALfpGxiI?autoplay=1&amp;loop=1&amp;playlist=FN7ALfpGxiI&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;enablejsapi=1&amp;widgetid=1&amp;forigin=blob%3Ahttps%3A%2F%2F1nduxap4hme3k7ncqgsoaneh1tvsdt8upoa44zyld11b7szshp-h1029127910.scf.usercontent.goog%2Fed287b2b-179d-4812-ba29-07f148f20b85&amp;aoriginsup=1&amp;aorigins=https%3A%2F%2Fgemini.google.com&amp;vf=6"></iframe>
+        </div>
+
+        <!-- Footer nhỏ -->
+        <footer class="text-center text-xs text-slate-500/80 pb-2">
+            Made with <i class="fa-solid fa-heart text-love-500"></i> for ông chả húi &amp; bà chã thơm
+        </footer>
+    </main>
+
+    <!-- Modal Cài Đặt Thông Tin Cặp Đôi & Nhạc -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-love-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-heart-circle-bolt text-love-500"></i> Tùy Chỉnh Kỷ Niệm
+                </h3>
+                <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-love-100 hover:text-love-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="settingsForm" class="space-y-4">
+                <!-- Tên 2 người -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên bạn nam</label>
+                        <input type="text" id="inputName1" required="" placeholder="VD: ông chả húi" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-love-400 focus:ring-2 focus:ring-love-100">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên bạn nữ</label>
+                        <input type="text" id="inputName2" required="" placeholder="VD: bà chã thơm" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-love-400 focus:ring-2 focus:ring-love-100">
+                    </div>
+                </div>
+
+                <!-- Ngày bắt đầu yêu -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày &amp; Giờ bắt đầu yêu</label>
+                    <input type="datetime-local" id="inputStartDate" required="" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-love-400 focus:ring-2 focus:ring-love-100">
+                </div>
+
+                <!-- Link Avatar tùy chọn -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Link Avatar 1 (tùy chọn)</label>
+                        <input type="url" id="inputAvatar1" placeholder="https://..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-love-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Link Avatar 2 (tùy chọn)</label>
+                        <input type="url" id="inputAvatar2" placeholder="https://..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-love-400">
+                    </div>
+                </div>
+
+                <!-- Lời nhắn yêu thương -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Lời nhắn yêu thương</label>
+                    <textarea id="inputMessage" rows="2" placeholder="Viết lời nhắn ngọt ngào..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-love-400 focus:ring-2 focus:ring-love-100"></textarea>
+                </div>
+
+                <!-- Tùy chỉnh ảnh kỷ niệm & link Spotify -->
+                <div class="bg-love-50/70 p-3 rounded-xl border border-love-100 space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-love-600 mb-1">
+                            <i class="fa-solid fa-image mr-1"></i> Link Ảnh Kỷ Niệm Chung
+                        </label>
+                        <input type="text" id="inputCouplePhoto" placeholder="./couple.jpg hoặc dán link ảnh..." class="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-love-200 focus:outline-none focus:border-love-400">
+                        <p class="text-[11px] text-slate-500 mt-1 leading-snug">
+                            💡 <b>Mẹo GitHub:</b> Tải ảnh lên cùng thư mục GitHub: đặt tên <code>avatar_hui.jpg</code> cho avatar ông chả húi, <code>avatar_thom.jpg</code> cho bà chã thơm và <code>couple.jpg</code> cho ảnh đôi!
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1DB954] mb-1">
+                            <i class="fa-brands fa-spotify mr-1"></i> Link Bài Hát Spotify
+                        </label>
+                        <input type="url" id="inputSpotifyUrl" placeholder="https://open.spotify.com/track/..." class="w-full px-3 py-1.5 text-xs bg-white rounded-lg border border-love-200 focus:outline-none focus:border-love-400">
+                    </div>
+                </div>
+
+                <!-- Nút hành động -->
+                <div class="flex items-center justify-between pt-2 gap-2">
+                    <button type="button" id="resetDefaultBtn" class="px-3 py-2.5 text-xs font-semibold text-slate-500 hover:text-love-600 transition">
+                        Khôi phục mặc định
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-love-500 to-pink-500 text-white text-sm font-bold shadow-md hover:shadow-lg active:scale-95 transition">
+                        Lưu Thay Đổi ❤️
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Hộp Thoại Copy Code Dự Phòng (Dễ Bôi Đen Ctrl+A -> Ctrl+C) -->
+    
+
+    <!-- Toast Thông Báo Nhỏ -->
+    <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-800/90 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-love-400"></i>
+        <span id="toastText">Đã lưu thông tin thành công!</span>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * 0. TÍNH NĂNG COPY CODE 1 CHẠM CHO MÁY TÍNH
+         * =========================================================================
+         */
+        const copyFullCodeBtn = document.getElementById("copyFullCodeBtn");
+        const codeBoxModal = document.getElementById("codeBoxModal");
+        const closeCodeBoxBtn = document.getElementById("closeCodeBoxBtn");
+        const rawHtmlTextarea = document.getElementById("rawHtmlTextarea");
+        const selectAndCopyBtn = document.getElementById("selectAndCopyBtn");
+
+        // Tự ẩn nút Copy nếu trang đã chạy trên GitHub Pages thật (*.github.io)
+        if (window.location.hostname.endsWith("github.io")) {
+            const helperBar = document.getElementById("githubHelperBar");
+            if (helperBar) helperBar.style.display = "none";
+        }
+
+        function getCleanHtmlSource() {
+            const clonedDoc = document.documentElement.cloneNode(true);
+            // Xóa thanh nút copy khi xuất code để trang web đưa lên GitHub sạch đẹp
+            const bar = clonedDoc.querySelector("#githubHelperBar");
+            if (bar) bar.remove();
+            const modal = clonedDoc.querySelector("#codeBoxModal");
+            if (modal) modal.remove();
+            return "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+        }
+
+        if (copyFullCodeBtn) {
+            copyFullCodeBtn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                const fullCode = getCleanHtmlSource();
+                rawHtmlTextarea.value = fullCode;
+                try {
+                    await navigator.clipboard.writeText(fullCode);
+                    showToast("✅ Đã copy toàn bộ code! Giờ bạn sang GitHub bấm Ctrl + V nhé!");
+                } catch (err) {
+                    // Mở khung hộp thoại bôi đen sẵn nếu trình duyệt chặn clipboard tự động
+                    codeBoxModal.classList.remove("hidden");
+                    codeBoxModal.classList.add("flex");
+                    rawHtmlTextarea.focus();
+                    rawHtmlTextarea.select();
+                }
+            });
+        }
+
+        if (closeCodeBoxBtn) {
+            closeCodeBoxBtn.addEventListener("click", () => {
+                codeBoxModal.classList.add("hidden");
+                codeBoxModal.classList.remove("flex");
+            });
+        }
+
+        if (selectAndCopyBtn) {
+            selectAndCopyBtn.addEventListener("click", () => {
+                rawHtmlTextarea.focus();
+                rawHtmlTextarea.select();
+                document.execCommand("copy");
+                showToast("✅ Đã sao chép thành công!");
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 1. CẤU HÌNH MẶC ĐỊNH & QUẢN LÝ DỮ LIỆU (LOCALSTORAGE)
+         * =========================================================================
+         */
+        const DEFAULT_CONFIG = {
+            name1: "ông chả húi",
+            name2: "bà chã thơm",
+            startDate: "2026-10-18T00:00",
+            avatar1: "./avatar_hui.jpg",
+            avatar2: "./avatar_thom.jpg",
+            couplePhoto: "./couple.jpg",
+            message: "Cảm ơn bà chã thơm đã xuất hiện và biến mỗi ngày của ông chả húi trở nên thật đặc biệt!",
+            spotifyUrl: "https://open.spotify.com/intl-vi/track/4Qt47y3EVOHQjILfzJ8NhI"
+        };
+
+        const STORAGE_KEY = "love_counter_hui_thom_v5";
+        let appData = loadConfig();
+
+        function getSpotifyEmbedUrl(url) {
+            if (!url) return "https://open.spotify.com/embed/track/4Qt47y3EVOHQjILfzJ8NhI?utm_source=generator&theme=0";
+            const match = url.match(/track\/([a-zA-Z0-9]+)/);
+            if (match && match[1]) {
+                return `https://open.spotify.com/embed/track/${match[1]}?utm_source=generator&theme=0`;
+            }
+            return "https://open.spotify.com/embed/track/4Qt47y3EVOHQjILfzJ8NhI?utm_source=generator&theme=0";
+        }
+
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn("Không thể đọc localStorage:", e);
+            }
+            return { ...DEFAULT_CONFIG };
+        }
+
+        function saveConfig(newData) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
+            } catch (e) {
+                console.warn("Không thể lưu localStorage:", e);
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById("toastNotification");
+            const toastText = document.getElementById("toastText");
+            if (!toast || !toastText) return;
+            toastText.textContent = msg;
+            toast.classList.remove("opacity-0", "translate-y-2");
+            toast.classList.add("opacity-100", "translate-y-0");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove("opacity-100", "translate-y-0");
+                toast.classList.add("opacity-0", "translate-y-2");
+            }, 3500);
+        }
+
+        /**
+         * =========================================================================
+         * 2. CẬP NHẬT GIAO DIỆN & BỘ ĐẾM NGÀY YÊU THỜI GIAN THỰC
+         * =========================================================================
+         */
+        function renderProfile() {
+            const name1El = document.getElementById("name1Display");
+            const name2El = document.getElementById("name2Display");
+            const avatar1El = document.getElementById("avatar1Img");
+            const avatar2El = document.getElementById("avatar2Img");
+            const messageEl = document.getElementById("loveMessageDisplay");
+
+            if (name1El) name1El.textContent = appData.name1;
+            if (name2El) name2El.textContent = appData.name2;
+            if (avatar1El) avatar1El.src = appData.avatar1 || DEFAULT_CONFIG.avatar1;
+            if (avatar2El) avatar2El.src = appData.avatar2 || DEFAULT_CONFIG.avatar2;
+            if (messageEl) messageEl.textContent = appData.message;
+
+            const photoEl = document.getElementById("couplePhotoDisplay");
+            if (photoEl) {
+                photoEl.src = appData.couplePhoto || "./couple.jpg";
+            }
+
+            const spotifyFrame = document.getElementById("spotifyEmbedFrame");
+            const targetEmbed = getSpotifyEmbedUrl(appData.spotifyUrl);
+            if (spotifyFrame && spotifyFrame.src !== targetEmbed) {
+                spotifyFrame.src = targetEmbed;
+            }
+
+            const dateObj = new Date(appData.startDate);
+            const badgeEl = document.getElementById("startDateBadge");
+            if (badgeEl && !isNaN(dateObj.getTime())) {
+                const day = String(dateObj.getDate()).padStart(2, '0');
+                const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const year = dateObj.getFullYear();
+                badgeEl.textContent = `${day}/${month}/${year}`;
+            }
+        }
+
+        function updateLoveCounter() {
+            const start = new Date(appData.startDate).getTime();
+            const now = Date.now();
+            const diff = Math.max(0, now - start);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            const daysEl = document.getElementById("daysCount");
+            const hoursEl = document.getElementById("hoursCount");
+            const minutesEl = document.getElementById("minutesCount");
+            const secondsEl = document.getElementById("secondsCount");
+
+            if (daysEl) daysEl.textContent = days;
+            if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+            if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, '0');
+            if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, '0');
+        }
+
+        /**
+         * =========================================================================
+         * 3. XỬ LÝ TẢI ẢNH KỶ NIỆM & AVATAR NHANH TỪ MÁY
+         * =========================================================================
+         */
+        const quickAvatar1Upload = document.getElementById("quickAvatar1Upload");
+        if (quickAvatar1Upload) {
+            quickAvatar1Upload.addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    appData.avatar1 = event.target.result;
+                    saveConfig(appData);
+                    renderProfile();
+                    showToast("Đã cập nhật avatar cho ông chả húi ❤️");
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        const quickAvatar2Upload = document.getElementById("quickAvatar2Upload");
+        if (quickAvatar2Upload) {
+            quickAvatar2Upload.addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    appData.avatar2 = event.target.result;
+                    saveConfig(appData);
+                    renderProfile();
+                    showToast("Đã cập nhật avatar cho bà chã thơm ❤️");
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        const quickPhotoUpload = document.getElementById("quickPhotoUpload");
+        if (quickPhotoUpload) {
+            quickPhotoUpload.addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    appData.couplePhoto = event.target.result;
+                    saveConfig(appData);
+                    renderProfile();
+                    showToast("Đã cập nhật ảnh kỷ niệm của hai bạn ❤️");
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 4. MODAL CÀI ĐẶT THÔNG TIN CẶP ĐÔI
+         * =========================================================================
+         */
+        const settingsModal = document.getElementById("settingsModal");
+        const openSettingsBtn = document.getElementById("openSettingsBtn");
+        const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+        const settingsForm = document.getElementById("settingsForm");
+        const resetDefaultBtn = document.getElementById("resetDefaultBtn");
+
+        openSettingsBtn.addEventListener("click", () => {
+            document.getElementById("inputName1").value = appData.name1;
+            document.getElementById("inputName2").value = appData.name2;
+            document.getElementById("inputStartDate").value = appData.startDate;
+            document.getElementById("inputAvatar1").value = appData.avatar1.startsWith("data:") ? "" : appData.avatar1;
+            document.getElementById("inputAvatar2").value = appData.avatar2.startsWith("data:") ? "" : appData.avatar2;
+            document.getElementById("inputMessage").value = appData.message;
+            document.getElementById("inputCouplePhoto").value = appData.couplePhoto.startsWith("data:") ? "" : (appData.couplePhoto || "./couple.jpg");
+            document.getElementById("inputSpotifyUrl").value = appData.spotifyUrl || DEFAULT_CONFIG.spotifyUrl;
+
+            settingsModal.classList.remove("hidden");
+            settingsModal.classList.add("flex");
+        });
+
+        function closeSettings() {
+            settingsModal.classList.add("hidden");
+            settingsModal.classList.remove("flex");
+        }
+
+        closeSettingsBtn.addEventListener("click", closeSettings);
+        settingsModal.addEventListener("click", (e) => {
+            if (e.target === settingsModal) closeSettings();
+        });
+
+        settingsForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const photoInputVal = document.getElementById("inputCouplePhoto").value.trim();
+            appData = {
+                ...appData,
+                name1: document.getElementById("inputName1").value.trim() || DEFAULT_CONFIG.name1,
+                name2: document.getElementById("inputName2").value.trim() || DEFAULT_CONFIG.name2,
+                startDate: document.getElementById("inputStartDate").value || DEFAULT_CONFIG.startDate,
+                avatar1: document.getElementById("inputAvatar1").value.trim() || DEFAULT_CONFIG.avatar1,
+                avatar2: document.getElementById("inputAvatar2").value.trim() || DEFAULT_CONFIG.avatar2,
+                message: document.getElementById("inputMessage").value.trim() || DEFAULT_CONFIG.message,
+                couplePhoto: photoInputVal || appData.couplePhoto || "./couple.jpg",
+                spotifyUrl: document.getElementById("inputSpotifyUrl").value.trim() || DEFAULT_CONFIG.spotifyUrl
+            };
+
+            saveConfig(appData);
+            renderProfile();
+            updateLoveCounter();
+            closeSettings();
+            showToast("Đã lưu kỷ niệm của ông chả húi & bà chã thơm ❤️");
+        });
+
+        resetDefaultBtn.addEventListener("click", () => {
+            appData = { ...DEFAULT_CONFIG };
+            saveConfig(appData);
+            renderProfile();
+            updateLoveCounter();
+            closeSettings();
+            showToast("Đã khôi phục thông tin mặc định!");
+        });
+
+        /**
+         * =========================================================================
+         * 5. TRÌNH PHÁT NHẠC TỰ ĐỘNG KHI CHẠM MÀN HÌNH (NƠI NÀY CÓ ANH)
+         * =========================================================================
+         */
+        const YT_VIDEO_IDS = ["FN7ALfpGxiI", "xypzmu5mMPY", "6t-MjBazs3o"];
+        let ytCurrentIndex = 0;
+        let ytPlayer = null;
+        let ytReady = false;
+        let isMusicPlaying = false;
+        let pendingAutoPlay = false;
+
+        (function loadYouTubeAPI() {
+            const tag = document.createElement("script");
+            tag.src = "https://www.youtube.com/iframe_api";
+            const firstScriptTag = document.getElementsByTagName("script")[0];
+            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        })();
+
+        window.onYouTubeIframeAPIReady = function() {
+            ytPlayer = new YT.Player("ytAudioPlayer", {
+                height: "200",
+                width: "200",
+                videoId: YT_VIDEO_IDS[ytCurrentIndex],
+                playerVars: {
+                    autoplay: 1,
+                    loop: 1,
+                    playlist: YT_VIDEO_IDS[ytCurrentIndex],
+                    controls: 0,
+                    playsinline: 1,
+                    rel: 0
+                },
+                events: {
+                    onReady: function(event) {
+                        ytReady = true;
+                        event.target.setVolume(85);
+                        if (pendingAutoPlay) {
+                            event.target.playVideo();
+                        }
+                    },
+                    onStateChange: function(event) {
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            setMusicUIState(true);
+                        } else if (event.data === YT.PlayerState.PAUSED) {
+                            setMusicUIState(false);
+                        } else if (event.data === YT.PlayerState.ENDED) {
+                            event.target.playVideo();
+                        }
+                    },
+                    onError: function() {
+                        ytCurrentIndex = (ytCurrentIndex + 1) % YT_VIDEO_IDS.length;
+                        if (ytPlayer && ytPlayer.loadVideoById) {
+                            ytPlayer.loadVideoById(YT_VIDEO_IDS[ytCurrentIndex]);
+                        }
+                    }
+                }
+            });
+        };
+
+        function setMusicUIState(playing) {
+            isMusicPlaying = playing;
+            const disc = document.getElementById("musicDisc");
+            const icon = document.getElementById("musicBtnIcon");
+            const statusText = document.getElementById("musicStatusText");
+
+            if (playing) {
+                if (disc) disc.classList.remove("paused-disc");
+                if (icon) {
+                    icon.classList.remove("fa-play", "ml-0.5");
+                    icon.classList.add("fa-pause");
+                }
+                if (statusText) statusText.textContent = "Đang phát: Nơi Này Có Anh - Sơn Tùng M-TP 🎶";
+            } else {
+                if (disc) disc.classList.add("paused-disc");
+                if (icon) {
+                    icon.classList.remove("fa-pause");
+                    icon.classList.add("fa-play", "ml-0.5");
+                }
+                if (statusText) statusText.textContent = "Đang tạm dừng • Bấm để tiếp tục phát";
+            }
+        }
+
+        function startAutoMusic() {
+            if (isMusicPlaying) return;
+            if (ytReady && ytPlayer && typeof ytPlayer.playVideo === "function") {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(85);
+                ytPlayer.playVideo();
+            } else {
+                pendingAutoPlay = true;
+            }
+        }
+
+        ["pointerdown", "touchstart", "click", "keydown"].forEach((evtName) => {
+            document.addEventListener(evtName, function handleFirstInteraction(e) {
+                if (e.target.closest("#toggleMusicBtn") || e.target.closest("#settingsModal") || e.target.closest("#copyFullCodeBtn") || e.target.closest("#codeBoxModal")) return;
+                startAutoMusic();
+                if (isMusicPlaying) {
+                    document.removeEventListener(evtName, handleFirstInteraction);
+                }
+            }, { passive: true });
+        });
+
+        const toggleMusicBtn = document.getElementById("toggleMusicBtn");
+        if (toggleMusicBtn) {
+            toggleMusicBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (!ytReady || !ytPlayer) {
+                    pendingAutoPlay = true;
+                    showToast("Đang tải giai điệu Nơi Này Có Anh...");
+                    return;
+                }
+                if (isMusicPlaying) {
+                    ytPlayer.pauseVideo();
+                } else {
+                    ytPlayer.unMute();
+                    ytPlayer.playVideo();
+                }
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 6. HIỆU ỨNG TRÁI TIM BAY LƠ LỬNG TRÊN CANVAS
+         * =========================================================================
+         */
+        const canvas = document.getElementById("heartCanvas");
+        const ctx = canvas.getContext("2d");
+        let hearts = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function createHeart() {
+            return {
+                x: Math.random() * canvas.width,
+                y: canvas.height + 20,
+                size: Math.random() * 14 + 8,
+                speedY: Math.random() * 1.2 + 0.6,
+                speedX: (Math.random() - 0.5) * 0.8,
+                opacity: Math.random() * 0.45 + 0.2,
+                color: ["#f43f5e", "#fb7185", "#fda4af", "#e11d48"][Math.floor(Math.random() * 4)]
+            };
+        }
+
+        function initHearts() {
+            hearts = [];
+            const count = window.innerWidth < 640 ? 18 : 30;
+            for (let i = 0; i < count; i++) {
+                const h = createHeart();
+                h.y = Math.random() * canvas.height;
+                hearts.push(h);
+            }
+        }
+
+        function drawHeartShape(x, y, size, color, opacity) {
+            ctx.save();
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(x, y + topCurveHeight);
+            ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+            ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.4, x, y + size);
+            ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.4, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+            ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateHearts() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach((h, index) => {
+                h.y -= h.speedY;
+                h.x += h.speedX + Math.sin(h.y * 0.02) * 0.3;
+                drawHeartShape(h.x, h.y, h.size, h.color, h.opacity);
+
+                if (h.y < -30) {
+                    hearts[index] = createHeart();
+                }
+            });
+            requestAnimationFrame(animateHearts);
+        }
+
+        window.onload = function() {
+            renderProfile();
+            updateLoveCounter();
+            setInterval(updateLoveCounter, 1000);
+            initHearts();
+            animateHearts();
+        };
+    </script>
+
+</body></html>
